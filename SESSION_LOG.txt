@@ -1,0 +1,159 @@
+================================================================================
+IntelliNS — Session Log
+Date: 2026-09-24
+Project: Smart India Hackathon 2026 | Alpha Mindzs
+================================================================================
+
+WHAT WE BUILT
+--------------
+A complete AI-powered satellite telemetry dashboard called "IntelliNS Space"
+that runs entirely on a simulator — no real ESA data download required.
+Matches the reference UI screenshot provided by the team.
+
+
+FILES CREATED / MODIFIED
+--------------------------
+
+1. simulator/space_simulator.py  [NEW]
+   - Standalone simulator generating 4 telemetry channels:
+       Temperature (°C), Battery (%), Power (W), Vibration (mm/s)
+   - 6 subsystems: Power System, Thermal Control, Communication,
+     Attitude Control, Data Handling, Propulsion
+   - Physically motivated signals: eclipse cycles, battery integration,
+     thermal lag, reaction-wheel vibration
+   - inject_fault(subsystem) — spikes channels with ramp-in/out smoothing
+   - subsystem_health(), overall_health(), active_alerts() methods
+
+2. dashboard/space_app.py  [NEW]
+   - Full Streamlit dashboard matching the reference screenshot
+   - Dark theme (#0d1117 background, GitHub-style color palette)
+   - Sidebar navigation: Overview, 3D Digital Twin, Telemetry,
+     Anomalies, Alerts, Logs, Settings — all pages functional
+   - Top stats row: Overall Health, Active Alerts, Subsystems, Last Update
+   - Satellite image (auto-detects satellite.jpeg/.jpg/.png in root or
+     dashboard/ folder, object-fit:contain so full image is visible)
+   - Subsystem Health table with color-coded Normal/Warning/Critical badges
+   - Telemetry Stream chart (Temperature=red, Battery=yellow,
+     Power=blue, Vibration=green) — normalized to shared Y axis
+   - Anomaly Score gauge (green/yellow/red with risk level label)
+   - Latest Alert card with "View Details" button → navigates to Alerts page
+   - Full page content for each nav item:
+       * 3D Digital Twin — interactive Plotly 3D satellite (turns red on fault)
+       * Telemetry — full channel chart + raw data table
+       * Anomalies — score history chart + current score display
+       * Alerts — expandable cards with Evidence, Impact, Recommended Action
+       * Logs — event table with time/subsystem/severity
+       * Settings — sliders for fault magnitude, duration, alert threshold
+
+3. src/download_data.py  [MODIFIED]
+   - Added resume support for interrupted downloads (HTTP Range headers)
+   - Retries with exponential backoff (up to 10 retries, cap 60s wait)
+   - Progress bar showing MB downloaded / total
+   - Partial file (.part) preserved between runs so download resumes
+     from where it left off
+
+
+HOW TO RUN
+-----------
+   streamlit run dashboard/space_app.py
+
+Opens at: http://localhost:8501
+No data download or model training needed — runs on simulator only.
+
+
+DEMO FLOW (for video recording)
+---------------------------------
+1. Dashboard loads → point out Overview, stats, satellite image,
+   subsystem health panel
+2. Click [▶ Start] → telemetry begins streaming live
+3. Select "Thermal Control" → click [⚡ Inject] → health degrades,
+   alert fires, anomaly score spikes
+4. Click [🔍 View Details] → Alerts page shows evidence, impact,
+   recommended action
+5. Click through Telemetry, Anomalies, 3D Digital Twin in nav
+6. Click [↺ Reset] → back to baseline
+
+
+VOICEOVER SCRIPT (final, condensed)
+--------------------------------------
+"This is IntelliNS — an AI-powered satellite health intelligence system
+built for Smart India Hackathon 2026 by Alpha Mindzs.
+
+The problem: modern satellites generate thousands of telemetry measurements
+every second. Critical anomalies get buried in routine data, and delayed
+fault detection means mission risk.
+
+Looking at our dashboard — we're monitoring 6 subsystems simultaneously.
+Overall health is at 79%, Good. The subsystem health panel on the right
+shows each system color-coded — green for Normal, yellow for Warning,
+red for Critical. Attitude Control is already flagged Critical at 42%,
+Thermal Control at Warning 68%.
+
+Let me start the live telemetry stream. [click Start] The system is now
+ingesting real-time data across four channels — Temperature, Battery,
+Power, and Vibration — with the AI model scoring every incoming window
+for anomalies.
+
+Now let me inject a fault into Thermal Control. [click Inject] Watch —
+Thermal Control immediately degrades, the anomaly score spikes, active
+alerts jump to Critical, and an alert fires instantly with the subsystem,
+severity, and timestamp. In a real mission, this reaches the operator in
+under one second.
+
+[click View Details] Here in the Alerts page, we don't just show what
+happened — we show the evidence, the mission impact, and the recommended
+action. That's explainable AI for satellite operations.
+
+[click Telemetry] Full channel history. [click 3D Digital Twin] The
+satellite body turns red under fault conditions — visual confirmation
+at a glance.
+
+[click Reset] Back to baseline.
+
+IntelliNS — turning raw satellite telemetry into actionable mission
+intelligence. Alpha Mindzs, SIH 2026."
+
+
+ISSUES FIXED DURING SESSION
+-----------------------------
+- Download script: no resume support → added HTTP Range + retry logic
+- Satellite image: wrong path (looked in dashboard/, image was in root)
+  → now searches both locations, all extensions
+- Satellite image: cropped with object-fit:cover → changed to contain
+  so full image is visible
+- Nav buttons: set page state but never rendered different content
+  → added full page routing with st.stop()
+- "View Details": was a static HTML span with no action
+  → replaced with st.button() that navigates to Alerts page
+- Nav button text: dark background, low contrast
+  → brighter colors, larger font sizes, visible borders, hover states
+- Font sizes: too small across the board
+  → bumped stat labels, subsystem rows, badges, panel titles
+
+
+PROJECT LAYOUT
+---------------
+D:\intelliNS\
+  dashboard\
+    space_app.py          ← NEW: main dashboard (run this)
+    app.py                ← original dashboard (ESA data version)
+  simulator\
+    space_simulator.py    ← NEW: standalone simulator
+    telemetry_simulator.py ← original simulator (ESA data version)
+  src\
+    download_data.py      ← MODIFIED: resume + retry support
+    demo_mode.py          ← synthetic data for original dashboard
+    train_model.py
+    preprocess.py
+    inspect_data.py
+    subsystem_mapping.py
+    prioritization.py
+  models\                 ← saved model artifacts
+  data\                   ← ESA dataset (partially downloaded)
+  satellite.jpeg          ← satellite image used in dashboard
+  requirements.txt
+  README.md
+
+================================================================================
+END OF SESSION LOG
+================================================================================
